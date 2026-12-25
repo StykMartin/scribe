@@ -1,0 +1,23 @@
+Windows Registry Editor Version 5.00
+
+; Diablo IV only enables the screen reader when a voice matches its language
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices\Tokens\Wine Default Voice]
+@="Wine Default Voice"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices\Tokens\Wine Default Voice\Attributes]
+"Language"="409"
+"Name"="Wine Default Voice"
+"Gender"="Female"
+"Age"="Adult"
+"Vendor"="Wine"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Microsoft\Speech\Voices\Tokens\Wine Default Voice]
+@="Wine Default Voice"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Microsoft\Speech\Voices\Tokens\Wine Default Voice\Attributes]
+"Language"="409"
+"Name"="Wine Default Voice"
+"Gender"="Female"
+"Age"="Adult"
+"Vendor"="Wine"

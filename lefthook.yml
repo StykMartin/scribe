@@ -1,0 +1,20 @@
+min_version: 2.3.0
+
+commit-msg:
+  jobs:
+    - name: conventional commit
+      run: |
+        subject=$(grep -vE '^(#|[[:space:]]*$)' {1} | head -n 1)
+        echo "$subject" | grep -qE '^(Merge |Revert "|Reapply "|(fixup|squash|amend)! )' && exit 0
+        types='feat|fix|refactor|perf|test|docs|build|ci|chore|style|revert'
+        echo "$subject" | grep -qE "^($types)(\([a-z0-9._/-]+\))?!?: [^ ]" ||
+          { echo "Not a Conventional Commit: type(scope): subject, type one of $types"; exit 1; }
+        [ ${#subject} -le 50 ] || { echo "Subject is ${#subject} characters, at most 50"; exit 1; }
+
+pre-push:
+  piped: true
+  jobs:
+    - name: check
+      run: cargo xtask check
+    - name: unit tests
+      run: cargo xtask unit
