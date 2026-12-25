@@ -16,7 +16,8 @@ The log format is in [FORMAT.md](FORMAT.md).
 
 ## Install
 
-Close the game and install [Rust](https://rustup.rs). Then, in a copy of this repository:
+Close the game and install [Rust](https://rustup.rs). Then unpack the source of the
+[latest release](https://github.com/StykMartin/scribe/releases) and run in its folder:
 
 ```
 cargo xtask install

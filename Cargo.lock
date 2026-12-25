@@ -115,6 +115,7 @@ version = "1.0.0"
 name = "scribe-plugin"
 version = "1.0.0"
 dependencies = [
+ "embed-resource",
  "scribe-core",
  "windows-sys 0.101.0",
 ]

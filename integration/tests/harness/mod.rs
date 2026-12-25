@@ -1,16 +1,18 @@
 #![allow(dead_code, clippy::unwrap_used, reason = "each test file uses a part; a failed step fails the test")]
 
+use std::ffi::OsStr;
 use std::io::{BufRead, BufReader, Write};
 use std::os::windows::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::time::{Duration, Instant};
-use std::{env, fs, path, ptr, thread};
+use std::{env, fs, path, ptr, slice, thread};
 
 use windows_sys::Win32::Security::WinTrust::{
     WINTRUST_ACTION_GENERIC_VERIFY_V2, WINTRUST_DATA, WINTRUST_DATA_0, WINTRUST_FILE_INFO, WTD_CHOICE_FILE,
     WTD_REVOKE_NONE, WTD_STATEACTION_CLOSE, WTD_STATEACTION_VERIFY, WTD_UI_NONE, WinVerifyTrust,
 };
+use windows_sys::Win32::Storage::FileSystem::{GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW};
 
 pub fn dll() -> PathBuf {
     path::absolute(env::var_os("SCRIBE_DLL").expect("run these with cargo xtask integration")).unwrap()
@@ -125,9 +127,28 @@ const fn size<T>() -> u32 {
     size_of::<T>() as u32
 }
 
+fn wide(text: impl AsRef<OsStr>) -> Vec<u16> {
+    text.as_ref().encode_wide().chain([0]).collect()
+}
+
+/// The version in the file's properties.
+pub fn product_version(dll: &Path) -> String {
+    let (path, key) = (wide(dll), wide(r"\StringFileInfo\040904b0\ProductVersion"));
+    let (mut value, mut len) = (ptr::null_mut(), 0);
+    // SAFETY: `path` and `key` are NUL-terminated; `info` has the size asked for and outlives `value`, which points
+    // to `len` units in it.
+    unsafe {
+        let mut info = vec![0u8; GetFileVersionInfoSizeW(path.as_ptr(), ptr::null_mut()) as usize];
+        let size = u32::try_from(info.len()).unwrap();
+        assert_ne!(GetFileVersionInfoW(path.as_ptr(), 0, size, info.as_mut_ptr().cast()), 0, "no version");
+        assert_ne!(VerQueryValueW(info.as_ptr().cast(), key.as_ptr(), &raw mut value, &raw mut len), 0, "no version");
+        String::from_utf16_lossy(slice::from_raw_parts(value.cast(), len as usize)).trim_end_matches('\0').into()
+    }
+}
+
 /// `WinVerifyTrust`'s status: 0 for a valid signature by a trusted certificate.
 pub fn trust_status(dll: &Path) -> i32 {
-    let path: Vec<u16> = dll.as_os_str().encode_wide().chain([0]).collect();
+    let path = wide(dll.as_os_str());
     let mut file = WINTRUST_FILE_INFO {
         cbStruct: size::<WINTRUST_FILE_INFO>(),
         pcwszFilePath: path.as_ptr(),

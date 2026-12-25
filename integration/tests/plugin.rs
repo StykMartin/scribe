@@ -4,7 +4,7 @@ mod harness;
 
 use std::fs;
 
-use harness::{Game, dll, folder, log, texts, trust_status, wait_until};
+use harness::{Game, dll, folder, log, product_version, texts, trust_status, wait_until};
 
 #[test]
 fn logs_every_call_in_order() {
@@ -29,7 +29,7 @@ fn logs_every_call_in_order() {
 }
 
 #[test]
-fn stamps_every_line_and_names_the_game_build() {
+fn stamps_every_line_and_names_the_versions() {
     let dir = folder("stamps");
     let logs = dir.join("scribe");
     let game = Game::start(&dir);
@@ -41,8 +41,8 @@ fn stamps_every_line_and_names_the_game_build() {
         assert_eq!(shape, "0000-00-00 00:00:00.000");
     }
     let header = lines.iter().find(|l| l.text.starts_with("@@SCRIBE ")).unwrap();
-    assert!(header.text.starts_with("@@SCRIBE format=1 plugin="), "{}", header.text);
-    assert!(header.text.contains(" game=9.8.7.70000 pid="), "{}", header.text);
+    let versions = format!("@@SCRIBE format=1 plugin={} game=9.8.7.70000 pid=", env!("CARGO_PKG_VERSION"));
+    assert!(header.text.starts_with(&versions), "{}", header.text);
 }
 
 #[test]
@@ -99,6 +99,11 @@ fn loses_and_reorders_nothing_from_four_threads() {
         let seen: Vec<usize> = lines.iter().filter_map(|l| l.strip_prefix(&prefix)?.parse().ok()).collect();
         assert!(seen.iter().copied().eq(0..5000), "thread {t}: {} lines", seen.len());
     }
+}
+
+#[test]
+fn has_its_version_in_the_file_properties() {
+    assert_eq!(product_version(&dll()), env!("CARGO_PKG_VERSION"));
 }
 
 #[test]
