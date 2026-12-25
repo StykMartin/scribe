@@ -28,4 +28,9 @@ windows-sys = { version = "=0.101.0", features = [
 ] }
 
 [build-dependencies]
-embed-resource = "3.0.12"
+winresource = "0.1.34"
+
+[package.metadata.winresource]
+ProductName = "scribe"
+FileDescription = "scribe, a screen reader plugin for Diablo IV"
+OriginalFilename = "saapi64.dll"
